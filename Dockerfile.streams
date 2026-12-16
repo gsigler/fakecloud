@@ -1,0 +1,8 @@
+FROM rust:1.94-bookworm AS builder
+WORKDIR /build
+COPY . .
+RUN cargo build --locked --release --bin fakecloud
+
+# Keep the runtime from upstream 08493ac and replace only the patched binary.
+FROM ghcr.io/faiscadev/fakecloud@sha256:cabf8ff69215e9cba3dd72d737e97eb5350793de8af282eec5b1c9ab31b07ef2
+COPY --from=builder /build/target/release/fakecloud /usr/local/bin/fakecloud
