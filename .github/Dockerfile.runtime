@@ -1,0 +1,16 @@
+# Reuse the signed 0.51.0-swell.1 binaries built by Dockerfile.streams at 90b01d2.
+FROM ghcr.io/gsigler/fakecloud@sha256:90c74c823b7a97bfee05ef9a3c30b6f44a00bf9660bfe7cd89fd9d681b965b36 AS backport
+# Docker CLI 29.10.2
+FROM docker.io/library/docker:cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker-cli
+
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends ca-certificates nftables kmod procps \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=backport /usr/local/bin/fakecloud /usr/local/bin/fakecloud
+ENV FAKECLOUD_IN_CONTAINER=1
+EXPOSE 4566
+ENTRYPOINT ["fakecloud"]

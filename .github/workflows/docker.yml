@@ -55,7 +55,7 @@ jobs:
         uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
         with:
           context: .
-          file: Dockerfile.streams
+          file: .github/Dockerfile.runtime
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.platform }}
@@ -71,7 +71,7 @@ jobs:
       # binaries are present.
       - name: Smoke-test image (nft + docker CLI present)
         run: |
-          docker buildx build -f Dockerfile.streams --load \
+          docker buildx build -f .github/Dockerfile.runtime --load \
             --cache-from type=gha,scope=${{ matrix.platform }} \
             -t fakecloud-smoke:test .
           docker run --rm --entrypoint nft fakecloud-smoke:test --version
@@ -124,7 +124,7 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=0.51.0-swell.1
+            type=raw,value=0.51.0-swell.2
             type=sha
 
       - name: Create manifest list and push
@@ -182,7 +182,7 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=0.51.0-swell.1
+            type=raw,value=0.51.0-swell.2
 
       - name: Trivy vulnerability scan
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
